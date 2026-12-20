@@ -46,6 +46,12 @@ select product_id,product_name from products where (brand,category) in (select b
 select c.customer_id,c.customer_name,sum(o.total_amount) from customers c where 
 (select sum(o.total_amount) from customers c inner join orders o on c.customer_id=o.customer_id )>5000;
 
-/*Find customers who have placed more than 2 orders using a correlated subquery.*/
+/*12.Find customers who have placed more than 2 orders using a correlated subquery.*/
 select c.customer_id,c.customer_name from customers c where
 (select count(o.order_id) from orders o where c.customer_id=o.customer_id)>2;
+
+/*dec-20*/
+/*13.Find customers who have purchased products from more than 2 different categories.*/
+select c.customer_id,c.customer_name from customers c where (select count(distinct p.category) 
+from orders o  inner join products p on o.product_id=p.product_id  
+where c.customer_id=o.customer_id)>2;
