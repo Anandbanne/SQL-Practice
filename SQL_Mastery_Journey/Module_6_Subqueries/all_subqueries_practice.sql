@@ -55,3 +55,23 @@ select c.customer_id,c.customer_name from customers c where
 select c.customer_id,c.customer_name from customers c where (select count(distinct p.category) 
 from orders o  inner join products p on o.product_id=p.product_id  
 where c.customer_id=o.customer_id)>2;
+
+/*14. Find customers whose total spending is greater than the second-highest customer's total spending.*/
+select c.customer_id,c.customer_name from customers c inner join orders o 
+	on  c.customer_id=o.customer_id group by c.customer_id having sum(total_amount) >(
+		select max(total_spending) from (select sum(total_amount) as total_spending from orders 
+			group by customer_id) as spending  where total_spending <(
+				select max(total_spending) from (select sum(total_amount) as total_spending from orders 
+					group by customer_id) as max_spending));
+                    
+/*15. Find customers whose total spending is greater than the average total spending of customers belonging to the same country.*/
+select  c.customer_id,c.customer_name from customers c where (select sum(o.total_amount)  from orders o where c.customer_id=o.customer_id)
+				> (select avg(total_spending) from (select c1.customer_id,sum(o1.total_amount)  as total_spending from 
+					customers c1 inner join orders o1 on c1.customer_id=o1.customer_id 
+						where c1.country=c.country group by c1.customer_id) as avg_spending);
+                        
+/*16. Find customers who have purchased every product category available in the Products table.*/
+select c.customer_id,c.customer_name from customers c where (
+	select count(distinct category) from products ) =
+		( select count(distinct p.category) from orders o inner join products p 
+			on p.product_id=o.product_id where c.customer_id=o.customer_id);
