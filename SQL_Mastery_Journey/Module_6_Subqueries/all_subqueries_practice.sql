@@ -75,3 +75,12 @@ select c.customer_id,c.customer_name from customers c where (
 	select count(distinct category) from products ) =
 		( select count(distinct p.category) from orders o inner join products p 
 			on p.product_id=o.product_id where c.customer_id=o.customer_id);
+
+/*17. Find customers who have purchased at least one product from every category available in the Products table, 
+but have never purchased products from the Electronics category.*/
+select c.customer_id,c.customer_name from customers c where  
+	(select count(distinct p.category) from orders o inner join products p 
+		on o.product_id=o.product_id where c.customer_id=o.customer_id ) = ((
+			select count(distinct category) from products ) and not exists 
+				( select 1 from orders o inner join products p 
+					on p.product_id=o.product_id where c.customer_id=o.customer_id  and p.category="Electricals"));
