@@ -27,9 +27,18 @@ select order_id,customer_id,total_amount,
 	rank() over(partition by customer_id order by total_amount desc ) as customer_rank
     from orders;
 
-/*Second Highest Order Amount (using DENSE_RANK)*/
+/*7. Second Highest Order Amount (using DENSE_RANK)*/
 with ranked_orders as (
 		select order_id,customer_id,total_amount,
 			dense_rank() over(order by total_amount desc) as dense_rnk
 		from orders )
 select * from ranked_orders where dense_rnk=2;
+
+/*8. Find the top 3 customers based on total spending.*/
+with customer_sales as (
+ select customer_id,sum(total_amount) as total_spending
+ from orders group by customer_id 
+ ),
+ ranked_customers as (
+  select customer_id,total_spending,
+  dense_rank() over(order by total_spending desc) as dense_rnk 
